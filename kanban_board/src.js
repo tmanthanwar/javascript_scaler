@@ -9,8 +9,10 @@ const toolbox = document.querySelector('.toolbox');
 
 // ============ STATE =================
 let selectedColor = "#ff6b6b"; // Default to pink (first color)
-let ticketCounter = 0;
+let isModalOpen = false;
 let ticketArr = [];
+let ticketCounter = ticketArr.length;
+let activeColorBox = document.querySelector('.color-pink');
 const COLORS = ["#ff6b6b", "#6bcbff", "#6bff9e", "#ffb86b"];
 
 // ============ Helper Functions ================
@@ -24,45 +26,57 @@ function generateTicketId() {
 function createTicket(taskText, color) {
     const id = generateTicketId();
 
-    //create ticket div 
-    const ticket = document.createElement('div');
-    ticket.classList.add('ticket');
-    ticket.setAttribute('data-id', id);
+    const ticketData = {
+        id: id,
+        text: taskText,
+        color: color,
+        isLocked: false 
+    }
 
-    // create ticket-color-band div
-    const colorBand = document.createElement('div');
-    colorBand.classList.add('ticket-color-band');
-    colorBand.style.backgroundColor = color;
+    ticketArr.push(ticketData);
+    renderTicket(ticketData);
+    saveToLocalStorage();
 
-    //create ticket-text div
-    const text = document.createElement('div');
-    text.classList.add('ticket-text');
-    text.textContent = taskText;
-    text.setAttribute('contenteditable','true');
+    // //create ticket div 
+    // const ticket = document.createElement('div');
+    // ticket.classList.add('ticket');
+    // ticket.setAttribute('data-id', id);
 
-    //create ticekt-lock div
-    const lock = document.createElement('div');
-    lock.classList.add('ticket-lock');
-    lock.innerHTML = '<i class="fa-solid fa-lock-open"></i>';
+    // // create ticket-color-band div
+    // const colorBand = document.createElement('div');
+    // colorBand.classList.add('ticket-color-band');
+    // colorBand.style.backgroundColor = color;
 
-    // New - Ticket Remove button
-    const removeBtn = document.createElement('div');
-    removeBtn.classList.add('ticket-remove');
-    removeBtn.innerHTML = '<i class="fa-solid fa-xmark">'
-    // Asselmble the ticket --- adding element to ticket in one go.
+    // //create ticket-text div
+    // const text = document.createElement('div');
+    // text.classList.add('ticket-text');
+    // text.textContent = taskText;
+    // text.setAttribute('contenteditable','true');
+
+    // //create ticekt-lock div
+    // const lock = document.createElement('div');
+    // lock.classList.add('ticket-lock');
+    // lock.innerHTML = '<i class="fa-solid fa-lock-open"></i>';
+
+    // // New - Ticket Remove button
+    // const removeBtn = document.createElement('div');
+    // removeBtn.classList.add('ticket-remove');
+    // removeBtn.innerHTML = '<i class="fa-solid fa-xmark">'
+    // // Asselmble the ticket --- adding element to ticket in one go.
     
-    // ticket.appendChild(colorBand);
-    // ticket.appendChild(text);
-    // ticket.appendChild(lock);
-    // ticket.appendChild(removeBtn);
+    // // ticket.appendChild(colorBand);
+    // // ticket.appendChild(text);
+    // // ticket.appendChild(lock);
+    // // ticket.appendChild(removeBtn);
 
-    ticket.append(colorBand, text, lock, removeBtn);
-    //add ticket to ticket-container
-    ticketContainer.appendChild(ticket);
+    // ticket.append(colorBand, text, lock, removeBtn);
+    // //add ticket to ticket-container
+    // ticketContainer.appendChild(ticket);
 
-    return id;
+    // return id;
 }
 
+// ==========Filter ticket By color =============
 function filterTicketByColor(color){
     let allTicket = document.querySelectorAll('.ticket');
     allTicket.forEach(function(ticket){
@@ -79,6 +93,7 @@ function filterTicketByColor(color){
     })
 }
 
+// =========== Show All Ticket ===============
 function showAllTicket(){
     let allTicket = document.querySelectorAll('.ticket');
     allTicket.forEach(function(ticket){
@@ -86,8 +101,60 @@ function showAllTicket(){
     }); 
 }
 
+
+// =========Render Ticket () ==============
+function renderTicket(ticketData){
+    let ticket = document.createElement('div');
+    ticket.classList.add('ticket');
+    ticket.setAttribute('data-id', ticketData.id);
+
+    // create ticket-color-band div
+    let colorBand = document.createElement('div');
+    colorBand.classList.add('ticket-color-band');
+    colorBand.style.backgroundColor = ticketData.color;
+
+    //create ticket-text div
+    let text = document.createElement('div');
+    text.classList.add('ticket-text');
+    text.textContent = ticketData.text;
+    
+
+    if(ticketData.isLocked){
+        text.setAttribute('contenteditable', 'false');
+    }else {
+        text.setAttribute('contenteditable', 'true');
+    }
+
+    //create ticekt-lock div
+    let lock = document.createElement('div');
+    lock.classList.add('ticket-lock');
+
+    if(ticketData.isLocked){
+        lock.innerHTML = '<i class="fa-solid fa-lock"></i>';
+    } else {
+        lock.innerHTML = '<i class="fa-solid fa-lock-open"></i>';
+    }
+    
+
+    // New - Ticket Remove button
+    let removeBtn = document.createElement('div');
+    removeBtn.classList.add('ticket-remove');
+    removeBtn.innerHTML = '<i class="fa-solid fa-xmark">'
+
+    ticket.append(colorBand, text, lock, removeBtn);
+
+    ticketContainer.append(ticket);
+
+}
+
+//========== Local Storage ================
+function saveToLocalStorage(){
+    localStorage.setItem('kanban-tickets', JSON.stringify(ticketArr));
+    localStorage.setItem('kanban-counter', ticketCounter.toString());
+}
+
 // session 1 development
-let isModalOpen = false;
+
 
 addBtn.addEventListener('click', function() {
     isModalOpen = !isModalOpen;
@@ -113,22 +180,24 @@ modalinput.addEventListener('keydown', function(event) {
             return;
         }
 
-        console.log("Task : ", taskText);
-        console.log("Priority color: ", selectedColor);
+        // console.log("Task : ", taskText);
+        // console.log("Priority color: ", selectedColor);
         
         // In session 2 We will create a ticket here
-        const id = createTicket(taskText, selectedColor);
+        createTicket(taskText, selectedColor);
 
-        ticketArr.push({
-            id: id,
-            text: taskText,
-            color: selectedColor,
-            isLocked: false,
-        });
+        // ticketArr.push({
+        //     id: id,
+        //     text: taskText,
+        //     color: selectedColor,
+        //     isLocked: false,
+        // });
         
-        console.log(ticketArr);
+        // console.log(ticketArr);
 
+        isModalOpen = false;
         modalinput.value = "";
+        saveToLocalStorage();
     }
 });
 
@@ -173,6 +242,7 @@ ticketContainer.addEventListener('click', function(event){
         });
 
         ticket.remove();
+        saveToLocalStorage();
         return;
     }
 
@@ -203,6 +273,8 @@ ticketContainer.addEventListener('click', function(event){
             icon.classList.remove('fa-lock');
             icon.classList.add('fa-lock-open');
         }
+        saveToLocalStorage();
+        return;
     }
 
 
@@ -226,6 +298,9 @@ ticketContainer.addEventListener('click', function(event){
 
         ticketData.color = COLORS[nextIndex];
         colorBand.style.backgroundColor = COLORS[nextIndex];
+
+        saveToLocalStorage();
+        return;
     }
 });
 
@@ -246,10 +321,34 @@ ticketContainer.addEventListener('blur', function(event){
 
     if(ticketData){
         ticketData.text = newText;
+        saveToLocalStorage();
     }
+
+    
 }, true);
+
 //====== Color Selection (Event Description) ======
 
-let activeColorBox = document.querySelector('.color-pink');
+
 // console.log(activeColorBox);
 activeColorBox.classList.add('active');
+
+function loadFromLocalStorage() {
+    let saveTicket = localStorage.getItem('kanban-tickets');
+    let saveCounter = localStorage.getItem('kanban-counter');
+
+    if(saveTicket && saveCounter){
+        ticketArr = JSON.parse(saveTicket);
+        ticketCounter = parseInt(saveCounter, 10);
+        ticketArr.forEach(function(ticketData){
+            renderTicket(ticketData);
+        });
+    } else {
+        ticketArr = [];
+        ticketCounter = 0;
+    }
+
+    filterTicketByColor(selectedColor);
+}
+
+loadFromLocalStorage();
