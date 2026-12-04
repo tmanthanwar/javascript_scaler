@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Select Movies</h1>
+    <input type="text" id="search_movie" placeholder="Search for a movie...">
+    <div id="movie_list">
+        <div class="movie-card">The dark knight</div>
+        <div class="movie-card">Inception</div>
+        <div class="movie-card">Interstellar</div>
+        <div class="movie-card">The Matrix</div>
+        <div class="movie-card">The Godfather</div>
+        <div class="movie-card">Pulp Fiction</div>
+        <div class="movie-card">The Hobbit</div>    
+    </div>
+    <script>
+        const input = document.querySelector("#search_movie");
+        const movieCard = document.querySelectorAll(".movie-card");
+        input.addEventListener('keyup', function(){
+            const searchMovie = input.value.toLowerCase();
+            movieCard.forEach(function(movie){
+                const title = movie.textContent.toLowerCase();
+                if(title.includes(searchMovie)){
+                    movie.style.display = "block";
+                }else{
+                    movie.style.display = "none";
+                }
+            });
+        });
+
+        input.addEventListener('keydown', function(event){
+            console.log('keydown', event.key, '| code: ', event.code);
+        });
+    </script>
+</body>
+</html>
